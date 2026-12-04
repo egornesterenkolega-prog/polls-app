@@ -47,7 +47,8 @@ class ShortLink extends Model
 
     public function url(): string
     {
-        return rtrim(config('app.url'), '/').'/'.$this->code;
+        // Адрес берётся из текущего запроса (а не из APP_URL), чтобы ссылка работала при любом способе запуска.
+        return url('/'.$this->code);
     }
 
     public function isExpiredAt(\DateTimeInterface $now): bool
