@@ -1,0 +1,382 @@
+{
+  "info": {
+    "name": "Admin Polls (вариант 4)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Перед запуском: php artisan migrate:fresh --seed && php artisan serve. Демо-данные создаёт DemoSeeder (токен и короткие ссылки)."
+  },
+  "item": [
+    {
+      "name": "API: 401 без токена",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/polls/1/stats",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "polls",
+            "1",
+            "stats"
+          ]
+        }
+      }
+    },
+    {
+      "name": "API: 401 с неверным токеном",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer wrong-token"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/polls/1/stats",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "polls",
+            "1",
+            "stats"
+          ]
+        }
+      }
+    },
+    {
+      "name": "API: 404 несуществующий опрос",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{api_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/polls/999999/stats",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "polls",
+            "999999",
+            "stats"
+          ]
+        }
+      }
+    },
+    {
+      "name": "API: структура статистики",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('poll: id, title, status, responses_count', () => {",
+              "  pm.expect(j.poll).to.have.all.keys('id','title','status','responses_count');",
+              "  pm.expect(j.poll.id).to.be.a('number'); pm.expect(j.poll.title).to.be.a('string');",
+              "  pm.expect(j.poll.status).to.be.a('string'); pm.expect(j.poll.responses_count).to.be.a('number');",
+              "});",
+              "pm.test('questions: массив с id/type/text/answered', () => {",
+              "  pm.expect(j.questions).to.be.an('array').that.is.not.empty;",
+              "  j.questions.forEach(q => { pm.expect(q).to.include.keys('id','type','text','answered'); });",
+              "});",
+              "pm.test('single/multiple: options[id,text,count,percent]', () => {",
+              "  j.questions.filter(q => ['single','multiple'].includes(q.type)).forEach(q => q.options.forEach(o => pm.expect(o).to.have.all.keys('id','text','count','percent')));",
+              "});",
+              "pm.test('scale: average, median, distribution', () => {",
+              "  j.questions.filter(q => q.type === 'scale').forEach(q => pm.expect(q).to.include.keys('average','median','distribution'));",
+              "});",
+              "pm.test('Проценты single в сумме дают 100 (если есть ответы)', () => {",
+              "  j.questions.filter(q => q.type === 'single' && q.answered > 0).forEach(q => pm.expect(q.options.reduce((s,o)=>s+o.percent,0)).to.eql(100));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{api_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/polls/1/stats",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "polls",
+            "1",
+            "stats"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Публичная: 404 для черновика",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/wxzbcdfgh",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "wxzbcdfgh"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Публичная: 404 для несуществующего кода",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/zzzzzzzzz",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "zzzzzzzzz"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Публичная: 403 для закрытого опроса",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 403', () => pm.response.to.have.status(403));",
+              "pm.test('Текст «Опрос не проводится»', () => pm.expect(pm.response.text()).to.include('Опрос не проводится'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/mnpqrstvw",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "mnpqrstvw"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Публичная: форма опроса (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 200', () => pm.response.to.have.status(200));",
+              "pm.test('Есть кнопка «Завершить опрос»', () => pm.expect(pm.response.text()).to.include('Завершить опрос'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/bcdfghjkl",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "bcdfghjkl"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Админка: гость перенаправляется на /admin/login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Редирект 302', () => pm.response.to.have.status(302));",
+              "pm.test('Location → /admin/login', () => pm.expect(pm.response.headers.get('Location')).to.include('/admin/login'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/admin/polls",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "admin",
+            "polls"
+          ]
+        }
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      }
+    },
+    {
+      "name": "Админка: форма входа (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 200', () => pm.response.to.have.status(200));",
+              "pm.test('Есть поле login', () => pm.expect(pm.response.text()).to.include('name=\"login\"'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/admin/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "admin",
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Админка: выход только POST (GET → 405)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GET /admin/logout недоступен (302 для гостя или 405)', () => pm.expect([302,405]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/admin/logout",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "admin",
+            "logout"
+          ]
+        }
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      }
+    }
+  ]
+}
