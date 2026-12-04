@@ -1,0 +1,90 @@
+erDiagram
+    users ||--o{ api_tokens : "CASCADE"
+    users ||--o{ audit_logs : "SET NULL"
+    categories ||--o{ polls : "RESTRICT"
+    polls ||--o{ questions : "CASCADE"
+    questions ||--o{ question_options : "CASCADE"
+    polls ||--o{ short_links : "RESTRICT"
+    short_links ||--o{ form_issues : "CASCADE"
+    polls ||--o{ responses : "RESTRICT"
+    short_links ||--o{ responses : "SET NULL"
+    form_issues ||--o| responses : "SET NULL"
+    responses ||--o{ response_answers : "CASCADE"
+    questions ||--o{ response_answers : "RESTRICT"
+    response_answers ||--o{ response_answer_options : "CASCADE"
+    question_options ||--o{ response_answer_options : "RESTRICT"
+    users { bigint id PK
+        string login UK
+        string password
+        string role }
+    categories { bigint id PK
+        string title
+        string title_key UK }
+    polls { bigint id PK
+        bigint category_id FK
+        string title
+        string status
+        timestamp starts_at
+        timestamp ends_at
+        bool shuffle_options
+        timestamp deleted_at }
+    questions { bigint id PK
+        bigint poll_id FK
+        string type
+        string text
+        bool is_required
+        int position
+        int min_choices
+        int max_choices
+        int scale_max }
+    question_options { bigint id PK
+        bigint question_id FK
+        string text
+        int position }
+    short_links { bigint id PK
+        bigint poll_id FK
+        string code UK
+        string name
+        int max_uses
+        timestamp expires_at
+        bool is_active
+        int opens_count
+        timestamp deleted_at }
+    form_issues { bigint id PK
+        bigint short_link_id FK
+        string token UK
+        timestamp issued_at
+        timestamp used_at
+        json option_order }
+    responses { bigint id PK
+        bigint poll_id FK
+        bigint short_link_id FK
+        string link_name
+        string link_code
+        bigint form_issue_id FK
+        string ip
+        timestamp submitted_at
+        int duration_seconds
+        bool is_suspicious
+        bool is_excluded
+        json snapshot }
+    response_answers { bigint id PK
+        bigint response_id FK
+        bigint question_id FK
+        int value_number
+        text value_text }
+    response_answer_options { bigint id PK
+        bigint response_answer_id FK
+        bigint option_id FK }
+    audit_logs { bigint id PK
+        bigint user_id FK
+        string user_login
+        string action
+        string entity_type
+        bigint entity_id
+        json old_values
+        json new_values }
+    api_tokens { bigint id PK
+        bigint user_id FK
+        string token_hash UK
+        timestamp revoked_at }

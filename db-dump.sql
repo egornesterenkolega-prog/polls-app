@@ -1,0 +1,3 @@
+-- Заглушка. После `php artisan migrate:fresh --seed` выполните:
+--   mysqldump -u root polls > db-dump.sql
+-- и замените этот файл. Структура БД полностью описана в database/migrations.
